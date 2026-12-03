@@ -38,4 +38,11 @@ abstract final class AppTextStyles {
     labelMedium: labelMd,
     labelSmall: labelSm,
   );
+
+  static const customTitle = TextStyle(
+  fontFamily: 'logo',
+  fontSize: 38,
+  height: 30 / 22,
+  fontWeight: FontWeight.w400,
+);
 }
