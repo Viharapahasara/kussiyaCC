@@ -1,30 +1,35 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:kussiya/auth/signIn.dart';
-import 'package:kussiya/auth/signUp.dart';
-import 'package:kussiya/theme/app_theme.dart';
+import 'package:kussiya/auth/auth_gate.dart';
 
+import 'package:kussiya/services/profile_service.dart';
+import 'package:kussiya/theme/theme.dart';
+import 'package:provider/provider.dart';
+import 'firebase_options.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const KussiyaApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class KussiyaApp extends StatelessWidget {
+  const KussiyaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Kussiya',
-     theme: AppTheme.light(),
-     darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
-      home: const Scaffold(
-        body: SignUpScreen()
-          
-        ),
-      );
-    
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: ProfileService.instance),
+      ],
+      child: MaterialApp(
+        title: 'Kussiya',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: ThemeMode.system,
+        home: const AuthGate(),
+      ),
+    );
   }
 }
-

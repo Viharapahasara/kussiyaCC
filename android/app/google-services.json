@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "896291218231",
+    "project_id": "kussiya-chef",
+    "storage_bucket": "kussiya-chef.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:896291218231:android:714c7f4c97d12efc1b70b2",
+        "android_client_info": {
+          "package_name": "com.example.kussiya"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "896291218231-4lllc9uq1b1etismec7aj37llerugfps.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.kussiya",
+            "certificate_hash": "417fc5ac75a20090df6239fa7b1e6011a79ae713"
+          }
+        },
+        {
+          "client_id": "896291218231-fu0cm62npnr2rkmgemtpsjmvtljp62rh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCozKqJgaUzfbFlUKQCkkTT1D8n3D1oB4c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "896291218231-fu0cm62npnr2rkmgemtpsjmvtljp62rh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "896291218231-v8apo1mvrumdmei1fk8pcinksqil7dti.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.kussiya"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
