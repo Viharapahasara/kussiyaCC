@@ -4,6 +4,7 @@ import 'package:kussiya/auth/signIn.dart';
 import 'package:kussiya/auth/signUp.dart';
 import 'package:kussiya/auth/verification.dart';
 import 'package:kussiya/data/profile_data.dart';
+import 'package:kussiya/navigation/main_shell.dart';
 import 'package:kussiya/pages/home_screen.dart';
 import 'package:kussiya/services/auth_service.dart';
 import 'package:kussiya/services/profile_service.dart';
@@ -107,7 +108,7 @@ class _AuthGateState extends State<AuthGate> {
 
         if (user != null) {
           if (_setupDone) {
-            return HomeScreen(onSignOut: _handleSignOut);
+            return MainShell(onSignOut: _handleSignOut);
           }
 
           return FutureBuilder<bool>(
@@ -120,7 +121,7 @@ class _AuthGateState extends State<AuthGate> {
                 debugPrint('Profile check error: ${profileSnap.error}');
               }
               if (profileSnap.data == true) {
-                return HomeScreen(onSignOut: _handleSignOut);
+                return MainShell(onSignOut: _handleSignOut);
               }
               return SetupFlow(
                 onCompleted: (ProfileData data) {

@@ -10,7 +10,9 @@ class ProfileData {
     this.photoUrl,
     this.bio = '',
     this.profileCompleted = false,
-  });
+    this.weeklyMealSuggestions = true,
+    Map<String, String>? socialLinks,
+  }) : socialLinks = socialLinks ?? {};
 
   String firstName;
   String lastName;
@@ -19,10 +21,11 @@ class ProfileData {
   String? photoUrl;
   String bio;
   bool profileCompleted;
+  bool weeklyMealSuggestions;
+  Map<String, String> socialLinks; // උදා: {'Instagram': 'https://...'}
 
   String get fullName => '$firstName $lastName'.trim();
 
-  /// Google URL එකක් හෝ Base64 text එකක් දෙකෙන්ම ImageProvider එක හදනවා
   static ImageProvider? imageFrom(String? value) {
     if (value == null || value.isEmpty) return null;
     if (value.startsWith('data:image')) {
@@ -39,6 +42,8 @@ class ProfileData {
     String? photoUrl,
     String? bio,
     bool? profileCompleted,
+    bool? weeklyMealSuggestions,
+    Map<String, String>? socialLinks,
   }) => ProfileData(
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
@@ -47,6 +52,8 @@ class ProfileData {
     photoUrl: photoUrl ?? this.photoUrl,
     bio: bio ?? this.bio,
     profileCompleted: profileCompleted ?? this.profileCompleted,
+    weeklyMealSuggestions: weeklyMealSuggestions ?? this.weeklyMealSuggestions,
+    socialLinks: socialLinks ?? Map.from(this.socialLinks),
   );
 
   Map<String, dynamic> toMap() => {
@@ -57,6 +64,8 @@ class ProfileData {
     'photoUrl': photoUrl,
     'bio': bio.trim(),
     'profileCompleted': true,
+    'weeklyMealSuggestions': weeklyMealSuggestions,
+    'socialLinks': socialLinks,
     'updatedAt': DateTime.now().toIso8601String(),
   };
 
@@ -68,5 +77,7 @@ class ProfileData {
     photoUrl: map['photoUrl'] as String?,
     bio: (map['bio'] ?? '') as String,
     profileCompleted: map['profileCompleted'] == true,
+    weeklyMealSuggestions: map['weeklyMealSuggestions'] != false,
+    socialLinks: Map<String, String>.from(map['socialLinks'] ?? {}),
   );
 }
