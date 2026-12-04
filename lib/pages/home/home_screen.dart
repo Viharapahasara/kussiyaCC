@@ -1,65 +1,34 @@
+import 'dart:ui';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kussiya/data/profile_data.dart';
-import 'package:kussiya/model/ad_banner_data.dart';
-import 'package:kussiya/model/grocery_item.dart';
-import 'package:kussiya/model/recipe_summary.dart';
 import 'package:kussiya/pages/account/account_screen.dart';
 import 'package:kussiya/services/profile_service.dart';
+import 'package:kussiya/theme/logo.dart';
 import 'package:kussiya/theme/theme.dart';
+import 'package:kussiya/widget/ad_banner_card.dart';
+import 'package:kussiya/widget/cook_today_card.dart';
+import 'package:kussiya/widget/grocery_list_card.dart';
+import 'package:kussiya/widget/home_greeting.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({
-    super.key,
-    required this.onSignOut,
-    required this.onSwitchTab,
-    this.todayPick,
-    this.initialGroceryItems,
-    this.adBanner,
-    this.kitchenItemCount = 18,
-  });
+  const HomeScreen({super.key, required this.onSignOut, required this.onSwitchTab});
 
   final VoidCallback onSignOut;
   final void Function(int tabIndex) onSwitchTab;
-
-  // පසුව Providers/Database වලින් data pass කරන්න පුළුවන් parameters
-  final RecipeSummary? todayPick;
-  final List<GroceryItem>? initialGroceryItems;
-  final AdBannerData? adBanner;
-  final int kitchenItemCount;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late RecipeSummary _todayPick;
-  late List<GroceryItem> _groceryItems;
-  late AdBannerData _adBanner;
-
-  @override
-  void initState() {
-    super.initState();
-    _todayPick = widget.todayPick ??
-        const RecipeSummary(
-          id: '1',
-          title: 'Coconut Chicken Curry',
-          prepMinutes: 25,
-          matchedItemsCount: 6,
-        );
-
-    _groceryItems = List.of(
-      widget.initialGroceryItems ??
-          const [
-            GroceryItem(id: '1', name: 'Red onions', quantity: '500g'),
-            GroceryItem(id: '2', name: 'Fresh coriander', quantity: '1 bunch'),
-            GroceryItem(id: '3', name: 'Basmati rice', quantity: '2kg', isDone: true),
-          ],
-    );
-
-    _adBanner = widget.adBanner ?? const AdBannerData(title: 'Fresh Organic Produce Box');
-  }
+  final _groceryItems = [
+    (name: 'Red onions', qty: '500g', done: false),
+    (name: 'Fresh coriander', qty: '1 bunch', done: false),
+    (name: 'Basmati rice', qty: '2kg', done: true),
+  ];
 
   void _openAccount() {
     Navigator.of(context).push(
@@ -78,21 +47,29 @@ class _HomeScreenState extends State<HomeScreen> {
         ? profile!.firstName
         : (user?.displayName?.split(' ').first ?? 'Chef');
     final photoUrl = profile?.photoUrl ?? user?.photoURL;
-    final toBuyCount = _groceryItems.where((i) => !i.isDone).length;
+    final toBuyCount = _groceryItems.where((i) => !i.done).length;
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: c.surface.withValues(alpha: 0.0),
+     flexibleSpace: ClipRect(
+       child: BackdropFilter(
+         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+         child: ColoredBox(color: c.surface.withValues(alpha: 0.75)),
+       ),
+     ),
         titleSpacing: AppSpacing.pageMargin,
         title: Row(
           children: [
-            CircleAvatar(
+          /*  CircleAvatar(
               radius: AppSpacing.gutterMd,
               backgroundColor: c.secondaryContainer,
               foregroundColor: c.primary,
               child: const Icon(Icons.eco),
-            ),
+            ),*/
             const SizedBox(width: AppSpacing.gutterSm),
-            Text('Kussiya', style: t.headlineMedium?.copyWith(color: c.onSurface)),
+           // Text('Kussiya', style: t.headlineMedium?.copyWith(color: c.onSurface)),
+           Logo2()
           ],
         ),
         actions: [
@@ -101,10 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: const Text('Pro'),
             onPressed: () {},
           ),
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_outlined),
-          ),
+          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_outlined)),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.pageMargin),
             child: GestureDetector(
@@ -119,143 +93,64 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.pageMargin),
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Text(
-            'Good morning, $firstName',
-            style: AppTextStyles.headlineLgMobile.copyWith(color: c.onSurface),
-          ),
-          const SizedBox(height: AppSpacing.gutterXs),
-          Text(
-            '${widget.kitchenItemCount} items in kitchen · $toBuyCount items to buy',
-            style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.gutterLg),
-          Row(
+          /*  Image.network(
+          'https://i.pinimg.com/736x/41/f3/51/41f35194b2fcfdb40dc9a79c242e0b8b.jpg?auto=compress&cs=tinysrgb&w=720',
+          fit: BoxFit.cover,
+        ),*/
+        ColoredBox(color: c.surface.withValues(alpha: 0.5)),
+          ListView(
+            padding: const EdgeInsets.all(AppSpacing.pageMargin),
             children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => widget.onSwitchTab(1),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add item'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.gutterSm),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => widget.onSwitchTab(2),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: c.secondaryContainer,
-                    foregroundColor: c.onSecondaryContainer,
-                  ),
-                  icon: const Icon(Icons.auto_awesome),
-                  label: const Text('AI Chef'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.section),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Cook today', style: t.headlineMedium?.copyWith(color: c.onSurface)),
-              TextButton(onPressed: () => widget.onSwitchTab(2), child: const Text('See all')),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.gutterSm),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.gutterSm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              HomeGreeting(firstName: firstName, kitchenCount: 18, toBuyCount: toBuyCount),
+              const SizedBox(height: AppSpacing.gutterLg),
+              Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: AppRadius.borderMd,
-                    child: Container(
-                      height: 160,
-                      color: c.surfaceContainerLow,
-                      child: _todayPick.imageUrl != null
-                          ? Image.network(
-                              _todayPick.imageUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  Icon(Icons.restaurant_outlined, color: c.onSurfaceVariant, size: AppSpacing.gutterXl),
-                            )
-                          : Icon(Icons.restaurant_outlined, color: c.onSurfaceVariant, size: AppSpacing.gutterXl),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => widget.onSwitchTab(1),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Add item'),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.gutterSm),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutterXs),
-                    title: Text(_todayPick.title, style: t.titleLarge?.copyWith(color: c.onSurface)),
-                    subtitle: Text(
-                      '${_todayPick.prepMinutes} min · Uses ${_todayPick.matchedItemsCount} kitchen items',
-                      style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
-                    ),
-                    trailing: IconButton(
+                  const SizedBox(width: AppSpacing.gutterSm),
+                  Expanded(
+                    child: FilledButton.icon(
                       onPressed: () => widget.onSwitchTab(2),
-                      style: IconButton.styleFrom(backgroundColor: c.surfaceContainerLow),
-                      icon: Icon(Icons.arrow_forward, color: c.primary),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: c.secondaryContainer,
+                        foregroundColor: c.onSecondaryContainer,
+                      ),
+                      icon: const Icon(Icons.auto_awesome),
+                      label: const Text('AI Chef'),
                     ),
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.section),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Grocery list', style: t.headlineMedium?.copyWith(color: c.onSurface)),
-              TextButton(
-                onPressed: () => widget.onSwitchTab(3),
-                child: Text('View all (${_groceryItems.length})'),
+              const SizedBox(height: AppSpacing.section),
+              CookTodayCard(
+                title: 'Coconut Chicken Curry',
+                prepMinutes: 25,
+                matchedItemsCount: 6,
+                onSeeAll: () => widget.onSwitchTab(2),
+                onOpenRecipe: () => widget.onSwitchTab(2),
+                imageUrl:
+                    'https://images.pexels.com/photos/5938/food-salad-healthy-lunch.jpg?auto=compress&cs=tinysrgb&w=720',
               ),
+              const SizedBox(height: AppSpacing.section),
+              GroceryListCard(
+                items: _groceryItems,
+                onToggle: (i, done) => setState(() {
+                  final item = _groceryItems[i];
+                  _groceryItems[i] = (name: item.name, qty: item.qty, done: done);
+                }),
+                onViewAll: () => widget.onSwitchTab(3),
+              ),
+              const SizedBox(height: AppSpacing.section),
+              const AdBannerCard(title: 'Fresh Organic Produce Box'),
             ],
-          ),
-          const SizedBox(height: AppSpacing.gutterSm),
-          Card(
-            child: Column(
-              children: List.generate(_groceryItems.length, (i) {
-                final item = _groceryItems[i];
-                return CheckboxListTile(
-                  value: item.isDone,
-                  onChanged: (v) => setState(() {
-                    _groceryItems[i] = item.copyWith(isDone: v ?? false);
-                  }),
-                  title: Text(
-                    item.name,
-                    style: t.bodyMedium?.copyWith(
-                      color: item.isDone ? c.onSurfaceVariant : c.onSurface,
-                      decoration: item.isDone ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  secondary: Text(item.quantity, style: AppTextStyles.monoSm.copyWith(color: c.onSurfaceVariant)),
-                  controlAffinity: ListTileControlAffinity.leading,
-                );
-              }),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.section),
-          // TODO: පසුව google_mobile_ads BannerAd widget එක මෙතනට දාන්න (_adBanner.adUnitId පාවිච්චි කරලා)
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.gutterMd),
-            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: AppRadius.borderLg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_adBanner.label, style: t.labelSmall?.copyWith(color: c.onSurfaceVariant)),
-                      Text(_adBanner.title, style: t.titleMedium?.copyWith(color: c.onSurface)),
-                    ],
-                  ),
-                ),
-                Chip(label: Text(_adBanner.actionText, style: t.labelSmall?.copyWith(color: c.primary))),
-              ],
-            ),
           ),
         ],
       ),

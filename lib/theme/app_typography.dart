@@ -41,8 +41,15 @@ abstract final class AppTextStyles {
 
   static const customTitle = TextStyle(
   fontFamily: 'logo',
-  fontSize: 38,
+  fontSize: 46,
   height: 30 / 22,
-  fontWeight: FontWeight.w400,
+  fontWeight: FontWeight.w500,
+);
+
+ static const customTitle2 = TextStyle(
+  fontFamily: 'logo',
+  fontSize: 36,
+  height: 30 / 22,
+  fontWeight: FontWeight.w500,
 );
 }

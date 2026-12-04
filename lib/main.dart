@@ -6,10 +6,12 @@ import 'package:kussiya/services/profile_service.dart';
 import 'package:kussiya/theme/theme.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await MobileAds.instance.initialize();
   runApp(const KussiyaApp());
 }
 

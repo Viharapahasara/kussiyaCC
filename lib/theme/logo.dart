@@ -20,10 +20,18 @@ class Logo extends StatelessWidget {
 }
 
 class Logo2 extends StatelessWidget {
-  const new({super.key});
+  const Logo2({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Text('');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(' l=iaish',
+      style: AppTextStyles.customTitle2.copyWith(color: context.colors.onSurface),
+      ),
+    );
+     
+
+    
   }
 }

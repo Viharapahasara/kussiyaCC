@@ -42,31 +42,24 @@ class _SetupFlowState extends State<SetupFlow> {
 }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pageMargin),
-          child: ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              return switch (_controller.currentStep) {
-                0 => SetupWelcomeScreen(
-                    onStart: () => _controller.goToStep(1),
-                    onSkip: () => _complete(skipped: true),
-                  ),
-                1 => SetupNameScreen(controller: _controller),
-                2 => SetupUsernameScreen(controller: _controller),
-                3 => SetupPhotoBioScreen(controller: _controller),
-                _ => SetupFinishScreen(
-                    controller: _controller,
-                    onFinish: () => _complete(),
-                  ),
-              };
-            },
-          ),
-        ),
+  Widget build(BuildContext context) {return Scaffold(
+      body: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) {
+          return switch (_controller.currentStep) {
+            0 => SetupWelcomeScreen(
+                onStart: () => _controller.goToStep(1),
+                onSkip: () => _complete(skipped: true),
+              ),
+            1 => SetupNameScreen(controller: _controller),
+            2 => SetupUsernameScreen(controller: _controller),
+            3 => SetupPhotoBioScreen(controller: _controller),
+            _ => SetupFinishScreen(
+                controller: _controller,
+                onFinish: () => _complete(),
+              ),
+          };
+        },
       ),
-    );
-  }
+    );}
 }

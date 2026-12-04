@@ -87,76 +87,105 @@ class _SetupPhotoBioScreenState extends State<SetupPhotoBioScreen> {
     final t = context.text;
     final photoUrl = widget.controller.data.photoUrl;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        SetupStepHeader(
-          step: 3,
-          onBack: widget.controller.previousStep,
-          onSkip: widget.controller.nextStep,
+        Image.network(
+          'https://images.pexels.com/photos/38331255/pexels-photo-38331255.jpeg?auto=compress&cs=tinysrgb&w=720',
+          fit: BoxFit.cover,
         ),
-        const SizedBox(height: AppSpacing.gutterLg),
-        Text('Add a photo & bio', style: AppTextStyles.headlineLgMobile.copyWith(color: c.onSurface)),
-        const SizedBox(height: AppSpacing.gutterXs),
-        Text(
-          'Upload a profile photo and write a short About me so fellow home cooks know you.',
-          style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
-        ),
-        const SizedBox(height: AppSpacing.gutterLg),
-        Card(
+        ColoredBox(color: c.surface.withValues(alpha: 0.5)),
+        SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.gutterMd),
+            padding: const EdgeInsets.all(AppSpacing.pageMargin),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CircleAvatar(
-                  radius: AppSpacing.gutterXl,
-                  backgroundColor: c.surfaceContainerLow,
-                  backgroundImage: ProfileData.imageFrom(photoUrl),
-                  child: photoUrl == null ? Icon(Icons.person_outline, color: c.primary) : null,
+                SetupStepHeader(
+                  step: 3,
+                  onBack: widget.controller.previousStep,
+                  onSkip: widget.controller.nextStep,
                 ),
-                const SizedBox(height: AppSpacing.gutterMd),
-                ActionChip(
-                  avatar: _isPicking
-                      ? SizedBox.square(
-                          dimension: AppSpacing.gutterMd,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: c.primary),
-                        )
-                      : const Icon(Icons.upload),
-                  label: Text(_isPicking ? 'Processing...' : 'Upload photo'),
-                  onPressed: _isPicking ? null : _pickPhoto,
+                const SizedBox(height: AppSpacing.gutterLg),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('Add a photo & bio', style: AppTextStyles.headlineLgMobile.copyWith(color: c.onSurface)),
+                        const SizedBox(height: AppSpacing.gutterXs),
+                        Text(
+                          'Upload a profile photo and write a short About me so fellow home cooks know you.',
+                          style: t.bodyMedium?.copyWith(color: c.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: AppSpacing.gutterLg),
+                        Card(
+                          color: c.background.withValues(alpha: 0.5),
+                        /*  shape: RoundedRectangleBorder(
+                            side: BorderSide.none
+                          ),*/
+                          child: Padding(
+                            padding: const EdgeInsets.all(AppSpacing.gutterMd),
+                            child: Column(
+                              children: [
+                                CircleAvatar(
+                                  radius: AppSpacing.gutterXl,
+                                  backgroundColor: c.surfaceContainerLow,
+                                  backgroundImage: ProfileData.imageFrom(photoUrl),
+                                  child: photoUrl == null ? Icon(Icons.person_outline, color: c.primary) : null,
+                                ),
+                                const SizedBox(height: AppSpacing.gutterMd),
+                                ActionChip(
+                                  avatar: _isPicking
+                                      ? SizedBox.square(
+                                          dimension: AppSpacing.gutterMd,
+                                          child: CircularProgressIndicator(strokeWidth: 2, color: c.primary),
+                                        )
+                                      : const Icon(Icons.upload),
+                                  label: Text(_isPicking ? 'Processing...' : 'Upload photo'),
+                                  onPressed: _isPicking ? null : _pickPhoto,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.gutterLg),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('About me', style: t.labelMedium?.copyWith(color: c.onSurface)),
+                            Text('${_bioCtrl.text.length}/160', style: AppTextStyles.monoSm.copyWith(color: c.onSurfaceVariant)),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.gutterXs),
+                        TextField(
+                          controller: _bioCtrl,
+                          maxLines: 3,
+                          maxLength: 160,
+                          decoration: InputDecoration(
+                            hintText: 'Tell others what you love to cook...',
+                            counterText: '',
+                            fillColor: c.surfaceContainerLowest.withValues(alpha: 0.6)
+                          ),
+                          onChanged: (v) => setState(() => widget.controller.data.bio = v),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+             //   const Spacer(),
+                FilledButton(
+                  onPressed: _isPicking
+                      ? null
+                      : () {
+                          widget.controller.data.bio = _bioCtrl.text.trim();
+                          widget.controller.nextStep();
+                        },
+                  child: const Text('Continue'),
                 ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.gutterLg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('About me', style: t.labelMedium?.copyWith(color: c.onSurface)),
-            Text('${_bioCtrl.text.length}/160', style: AppTextStyles.monoSm.copyWith(color: c.onSurfaceVariant)),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.gutterXs),
-        TextField(
-          controller: _bioCtrl,
-          maxLines: 3,
-          maxLength: 160,
-          decoration: const InputDecoration(
-            hintText: 'Tell others what you love to cook...',
-            counterText: '',
-          ),
-          onChanged: (v) => setState(() => widget.controller.data.bio = v),
-        ),
-        const Spacer(),
-        FilledButton(
-          onPressed: _isPicking
-              ? null
-              : () {
-                  widget.controller.data.bio = _bioCtrl.text.trim();
-                  widget.controller.nextStep();
-                },
-          child: const Text('Continue'),
         ),
       ],
     );
