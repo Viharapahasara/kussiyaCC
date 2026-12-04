@@ -1,4 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:kussiya/data/profile_data.dart';
 import 'package:kussiya/setup/profile_setup_controller.dart';
 import 'package:kussiya/setup/setup_step_header.dart';
 import 'package:kussiya/theme/theme.dart';
@@ -14,6 +18,7 @@ class SetupPhotoBioScreen extends StatefulWidget {
 
 class _SetupPhotoBioScreenState extends State<SetupPhotoBioScreen> {
   late final TextEditingController _bioCtrl;
+  bool _isPicking = false;
 
   @override
   void initState() {
@@ -25,6 +30,55 @@ class _SetupPhotoBioScreenState extends State<SetupPhotoBioScreen> {
   void dispose() {
     _bioCtrl.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _pickPhoto() async {
+    if (_isPicking) return;
+    setState(() => _isPicking = true);
+
+    try {
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (picked == null) return;
+
+      // Original image එක 10 MB ට වඩා වැඩි නම් නවත්වනවා
+      final originalSize = await picked.length();
+      const maxOriginalBytes = 10 * 1024 * 1024;
+      if (originalSize > maxOriginalBytes) {
+        _showMessage('Please choose an image smaller than 10 MB.');
+        return;
+      }
+
+      // 400x400 WebP විදියට compress කරනවා (~20–60 KB)
+      final compressed = await FlutterImageCompress.compressWithFile(
+        picked.path,
+        minWidth: 400,
+        minHeight: 400,
+        quality: 70,
+        format: CompressFormat.webp,
+      );
+      if (compressed == null) {
+        _showMessage('Could not process this image.');
+        return;
+      }
+
+      // Firestore 1 MB document limit එකට safe වෙන්න compressed size එක max 700 KB
+      const maxCompressedBytes = 700 * 1024;
+      if (compressed.length > maxCompressedBytes) {
+        _showMessage('Compressed image is still too large. Try another photo.');
+        return;
+      }
+
+      setState(() {
+        widget.controller.data.photoUrl = 'data:image/webp;base64,${base64Encode(compressed)}';
+      });
+    } finally {
+      if (mounted) setState(() => _isPicking = false);
+    }
   }
 
   @override
@@ -57,19 +111,19 @@ class _SetupPhotoBioScreenState extends State<SetupPhotoBioScreen> {
                 CircleAvatar(
                   radius: AppSpacing.gutterXl,
                   backgroundColor: c.surfaceContainerLow,
-                  backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
+                  backgroundImage: ProfileData.imageFrom(photoUrl),
                   child: photoUrl == null ? Icon(Icons.person_outline, color: c.primary) : null,
                 ),
                 const SizedBox(height: AppSpacing.gutterMd),
                 ActionChip(
-                  avatar: const Icon(Icons.upload),
-                  label: const Text('Upload photo'),
-                  onPressed: () {
-                    // TODO: image_picker add කරලා gallery එකෙන් photo select කරන්න
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Photo upload coming soon.')),
-                    );
-                  },
+                  avatar: _isPicking
+                      ? SizedBox.square(
+                          dimension: AppSpacing.gutterMd,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: c.primary),
+                        )
+                      : const Icon(Icons.upload),
+                  label: Text(_isPicking ? 'Processing...' : 'Upload photo'),
+                  onPressed: _isPicking ? null : _pickPhoto,
                 ),
               ],
             ),
@@ -96,10 +150,12 @@ class _SetupPhotoBioScreenState extends State<SetupPhotoBioScreen> {
         ),
         const Spacer(),
         FilledButton(
-          onPressed: () {
-            widget.controller.data.bio = _bioCtrl.text.trim();
-            widget.controller.nextStep();
-          },
+          onPressed: _isPicking
+              ? null
+              : () {
+                  widget.controller.data.bio = _bioCtrl.text.trim();
+                  widget.controller.nextStep();
+                },
           child: const Text('Continue'),
         ),
       ],

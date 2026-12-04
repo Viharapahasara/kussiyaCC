@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
                         CircleAvatar(
                           radius: AppSpacing.gutterLg,
                           backgroundColor: c.surfaceContainerLow,
-                          backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
+                         backgroundImage: ProfileData.imageFrom(photoUrl),
                           child: photoUrl == null ? Icon(Icons.person_outline, color: c.primary) : null,
                         ),
                         const SizedBox(width: AppSpacing.gutterMd),

@@ -42,23 +42,20 @@ class AuthService {
     await _auth.signOut(); // ආයෙත් මුලට (Login) යන්න
   }
 
-  Future<bool> signInWithGoogle() async {
+  Future<void> signInWithGoogle() async {
     if (!_googleInitialized) {
-      await GoogleSignIn.instance.initialize();
+      await GoogleSignIn.instance.initialize(
+        serverClientId: '896291218231-fu0cm62npnr2rkmgemtpsjmvtljp62rh.apps.googleusercontent.com',
+      );
       _googleInitialized = true;
     }
     final account = await GoogleSignIn.instance.authenticate();
     final idToken = account.authentication.idToken;
-    final credential = GoogleAuthProvider.credential(idToken: idToken);
-    final userCred = await _auth.signInWithCredential(credential);
-
-    final isNew = userCred.additionalUserInfo?.isNewUser ?? false;
-    if (isNew) {
-      await userCred.user?.delete();
-      await GoogleSignIn.instance.signOut();
-      return true;
+    if (idToken == null) {
+      throw Exception('Google ID token is null. Check serverClientId.');
     }
-    return false;
+    final credential = GoogleAuthProvider.credential(idToken: idToken);
+    await _auth.signInWithCredential(credential);
   }
 
   Future<void> sendPasswordReset(String email) => _auth.sendPasswordResetEmail(email: email);

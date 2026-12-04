@@ -1,6 +1,8 @@
-/// App එකේ user profile data තියාගන්න model class එක
+import 'dart:convert';
+import 'package:flutter/painting.dart';
+
 class ProfileData {
-   ProfileData({
+  ProfileData({
     this.firstName = '',
     this.lastName = '',
     this.age,
@@ -20,6 +22,15 @@ class ProfileData {
 
   String get fullName => '$firstName $lastName'.trim();
 
+  /// Google URL එකක් හෝ Base64 text එකක් දෙකෙන්ම ImageProvider එක හදනවා
+  static ImageProvider? imageFrom(String? value) {
+    if (value == null || value.isEmpty) return null;
+    if (value.startsWith('data:image')) {
+      return MemoryImage(base64Decode(value.split(',').last));
+    }
+    return NetworkImage(value);
+  }
+
   ProfileData copyWith({
     String? firstName,
     String? lastName,
@@ -38,7 +49,6 @@ class ProfileData {
     profileCompleted: profileCompleted ?? this.profileCompleted,
   );
 
-  /// Firestore එකට save කරන්න Map එකක් හදනවා
   Map<String, dynamic> toMap() => {
     'firstName': firstName.trim(),
     'lastName': lastName.trim(),
@@ -50,7 +60,6 @@ class ProfileData {
     'updatedAt': DateTime.now().toIso8601String(),
   };
 
-  /// Firestore Map එකෙන් ProfileData object එකක් හදනවා
   factory ProfileData.fromMap(Map<String, dynamic> map) => ProfileData(
     firstName: (map['firstName'] ?? '') as String,
     lastName: (map['lastName'] ?? '') as String,
