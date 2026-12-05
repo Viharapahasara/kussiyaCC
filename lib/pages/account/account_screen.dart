@@ -33,7 +33,7 @@ class AccountScreen extends StatelessWidget {
             padding: const EdgeInsets.only(right: AppSpacing.pageMargin),
             child: ActionChip(
               avatar: const Icon(Icons.edit_outlined),
-              label: const Text('Edit profile'),
+              label: const Text('Edit'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const EditProfileScreen()),
               ),

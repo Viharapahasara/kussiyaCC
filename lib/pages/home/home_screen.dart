@@ -12,6 +12,7 @@ import 'package:kussiya/widget/ad_banner_card.dart';
 import 'package:kussiya/widget/cook_today_card.dart';
 import 'package:kussiya/widget/grocery_list_card.dart';
 import 'package:kussiya/widget/home_greeting.dart';
+import 'package:kussiya/widget/kussiya_app_bar.dart';
 import 'package:provider/provider.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -47,42 +48,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: c.surface.withValues(alpha: 0.9),
-        flexibleSpace: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-            child: ColoredBox(color: c.surface.withValues(alpha: 0.75)),
-          ),
-        ),
-        titleSpacing: AppSpacing.pageMargin,
-        title: Row(
-          children: [
-            const SizedBox(width: AppSpacing.gutterSm),
-            Logo2(),
-          ],
-        ),
-        actions: [
-          ActionChip(
-            avatar: const Icon(Icons.workspace_premium_outlined),
-            label: const Text('Pro'),
-            onPressed: () {},
-          ),
-          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_outlined)),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.pageMargin),
-            child: GestureDetector(
-              onTap: () => _openAccount(context),
-              child: CircleAvatar(
-                radius: AppSpacing.gutterMd,
-                backgroundColor: c.surfaceContainerLow,
-                backgroundImage: ProfileData.imageFrom(photoUrl),
-                child: photoUrl == null ? Icon(Icons.person_outline, color: c.primary) : null,
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: KussiyaAppBar(onSignOut: onSignOut),
       body: Stack(
         fit: StackFit.expand,
         children: [

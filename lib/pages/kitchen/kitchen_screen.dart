@@ -112,7 +112,7 @@ class KitchenScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.gutterMd),
+          //  const SizedBox(height: AppSpacing.gutterMd),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
