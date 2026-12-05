@@ -7,6 +7,7 @@ import 'package:kussiya/data/profile_data.dart';
 import 'package:kussiya/navigation/main_shell.dart';
 import 'package:kussiya/pages/home_screen.dart';
 import 'package:kussiya/services/auth_service.dart';
+import 'package:kussiya/services/pantry_service.dart';
 import 'package:kussiya/services/profile_service.dart';
 import 'package:kussiya/setup/setup_flow.dart';
 
@@ -66,6 +67,7 @@ class _AuthGateState extends State<AuthGate> {
 
   Future<void> _handleSignOut() async {
     await AuthService.instance.signOut();
+    PantryService.instance.stopListening();
     ProfileService.instance.clear();
     if (mounted) {
       setState(() => _setupDone = false);
