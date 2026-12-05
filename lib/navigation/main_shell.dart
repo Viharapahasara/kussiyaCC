@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:kussiya/pages/community/community_screen.dart';
 import 'package:kussiya/pages/grocery/grocery_screen.dart';
 import 'package:kussiya/pages/home/home_screen.dart';
 import 'package:kussiya/pages/kitchen/kitchen_screen.dart';
@@ -38,7 +39,7 @@ class _MainShellState extends State<MainShell> {
       KitchenScreen(onSignOut: widget.onSignOut),
       const ComingSoonTab(title: 'AI Chef', icon: Icons.auto_awesome_outlined),
       GroceryScreen(onSignOut: widget.onSignOut),
-      const ComingSoonTab(title: 'Community', icon: Icons.groups_outlined),
+      CommunityScreen(onSignOut: widget.onSignOut),
     ];
 
     return Scaffold(

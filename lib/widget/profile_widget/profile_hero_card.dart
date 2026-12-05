@@ -38,6 +38,13 @@ class ProfileHeroCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
+      margin: EdgeInsets.zero,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(AppRadius.xl),
+        ),
+        side: BorderSide.none,
+      ),
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * 0.48,
         child: Stack(
@@ -88,16 +95,6 @@ class ProfileHeroCard extends StatelessWidget {
             ),
 
             // 3. උඩ දකුණු කෙළවරේ Free badge එක
-            Positioned(
-              top: AppSpacing.gutterMd,
-              right: AppSpacing.gutterMd,
-              child: Chip(
-                label: Text(
-                  'Free',
-                  style: t.labelSmall?.copyWith(color: c.onSecondaryContainer),
-                ),
-              ),
-            ),
 
             // 4. Blur වුණු යට කොටසේ Name, @username, About me, Social icons
             Positioned(
@@ -108,11 +105,22 @@ class ProfileHeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    name,
-                    style: AppTextStyles.headlineLgMobile.copyWith(
-                      color: c.onSurface,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: AppTextStyles.headlineLgMobile.copyWith(
+                            color: c.onSurface,
+                          ),
+                        ),
+                      ),
+                      if (profile?.isPro == true) ...[
+                        const SizedBox(width: AppSpacing.gutterXs),
+                        Icon(Icons.verified, color: c.primary),
+                      ],
+                    ],
                   ),
                   if (profile?.username.isNotEmpty == true)
                     Text(

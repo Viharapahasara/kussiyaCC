@@ -9,6 +9,7 @@ class ProfileData {
     this.username = '',
     this.photoUrl,
     this.bio = '',
+    this.isPro = false,
     this.profileCompleted = false,
     this.weeklyMealSuggestions = true,
     Map<String, String>? socialLinks,
@@ -20,6 +21,7 @@ class ProfileData {
   String username;
   String? photoUrl;
   String bio;
+  bool isPro = false;
   bool profileCompleted;
   bool weeklyMealSuggestions;
   Map<String, String> socialLinks; // උදා: {'Instagram': 'https://...'}
@@ -41,6 +43,7 @@ class ProfileData {
     String? username,
     String? photoUrl,
     String? bio,
+    bool? isPro,
     bool? profileCompleted,
     bool? weeklyMealSuggestions,
     Map<String, String>? socialLinks,
@@ -54,6 +57,7 @@ class ProfileData {
     profileCompleted: profileCompleted ?? this.profileCompleted,
     weeklyMealSuggestions: weeklyMealSuggestions ?? this.weeklyMealSuggestions,
     socialLinks: socialLinks ?? Map.from(this.socialLinks),
+    
   );
 
   Map<String, dynamic> toMap() => {
@@ -67,6 +71,8 @@ class ProfileData {
     'weeklyMealSuggestions': weeklyMealSuggestions,
     'socialLinks': socialLinks,
     'updatedAt': DateTime.now().toIso8601String(),
+
+    
   };
 
   factory ProfileData.fromMap(Map<String, dynamic> map) => ProfileData(
@@ -76,8 +82,10 @@ class ProfileData {
     username: (map['username'] ?? '') as String,
     photoUrl: map['photoUrl'] as String?,
     bio: (map['bio'] ?? '') as String,
+    isPro: map['isPro'] == true,
     profileCompleted: map['profileCompleted'] == true,
     weeklyMealSuggestions: map['weeklyMealSuggestions'] != false,
     socialLinks: Map<String, String>.from(map['socialLinks'] ?? {}),
+    
   );
 }

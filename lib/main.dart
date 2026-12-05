@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:kussiya/auth/auth_gate.dart';
+import 'package:kussiya/services/community_service.dart';
 import 'package:kussiya/services/pantry_service.dart';
 import 'package:kussiya/services/profile_service.dart';
 import 'package:kussiya/theme/theme.dart';
@@ -24,6 +25,7 @@ class KussiyaApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider.value(value: ProfileService.instance),
         ChangeNotifierProvider.value(value: PantryService.instance),
+        ChangeNotifierProvider.value(value: CommunityService.instance),
       ],
       child: MaterialApp(
         title: 'Kussiya',

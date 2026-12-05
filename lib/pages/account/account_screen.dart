@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:kussiya/pages/account/edit_profile_screen.dart';
+import 'package:kussiya/pages/community/user_posts_screen.dart';
 import 'package:kussiya/services/profile_service.dart';
 import 'package:kussiya/theme/theme.dart';
 import 'package:kussiya/widget/ad_banner_card.dart';
@@ -42,48 +43,74 @@ class AccountScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.pageMargin,
-          MediaQuery.paddingOf(context).top + kToolbarHeight + AppSpacing.gutterMd,
-          AppSpacing.pageMargin,
-          AppSpacing.gutterXl,
-        ),
+        padding: EdgeInsets.zero,
         children: [
           ProfileHeroCard(
             name: name,
             email: user?.email ?? '',
             profile: profile,
           ),
-          const SizedBox(height: AppSpacing.gutterMd),
-          ProfilePreferencesCard(
-            weeklyMealSuggestions: profile?.weeklyMealSuggestions ?? true,
-            onChanged: (val) {
-              if (profile == null) return;
-              context.read<ProfileService>().saveProfile(
-                profile.copyWith(weeklyMealSuggestions: val),
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.gutterLg),
-          FilledButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.workspace_premium_outlined),
-            label: const Text('Upgrade Pro'),
-          ),
-          const SizedBox(height: AppSpacing.gutterSm),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              onSignOut();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: c.errorContainer,
-              foregroundColor: c.onErrorContainer,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageMargin,
+              AppSpacing.gutterMd,
+              AppSpacing.pageMargin,
+              AppSpacing.gutterXl,
             ),
-            child: const Text('Sign out'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(
+                  onPressed: user == null
+                      ? null
+                      : () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => UserPostsScreen(
+                                userId: user.uid,
+                                userName: 'My recipes',
+                              ),
+                            ),
+                          ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.secondaryContainer,
+                    foregroundColor: c.onSecondaryContainer,
+                  ),
+                  icon: const Icon(Icons.grid_view),
+                  label: const Text('My recipes & stats'),
+                ),
+                const SizedBox(height: AppSpacing.gutterMd),
+                ProfilePreferencesCard(
+                  weeklyMealSuggestions: profile?.weeklyMealSuggestions ?? true,
+                  onChanged: (val) {
+                    if (profile == null) return;
+                    context.read<ProfileService>().saveProfile(
+                      profile.copyWith(weeklyMealSuggestions: val),
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+                FilledButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.workspace_premium_outlined),
+                  label: const Text('Upgrade Pro'),
+                ),
+                const SizedBox(height: AppSpacing.gutterSm),
+                FilledButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onSignOut();
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: c.errorContainer,
+                    foregroundColor: c.onErrorContainer,
+                  ),
+                  child: const Text('Sign out'),
+                ),
+                const SizedBox(height: AppSpacing.gutterLg),
+                const AdBannerCard(title: 'Fresh Organic Produce Box'),
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.gutterLg),
-          const AdBannerCard(title: 'Fresh Organic Produce Box'),
         ],
       ),
     );
